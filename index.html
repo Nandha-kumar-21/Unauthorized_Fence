@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electric Fence Monitoring Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { padding: 20px 30px; }
+        .dashboard-container { max-width: 1500px; margin: 0 auto; position: relative; z-index: 10; }
+
+        /* Header Elements */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .header-actions { display: flex; gap: 15px; }
+
+        /* Dashboard Grid Layouts */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        /* Metric Cards */
+        .metric-card {
+            padding: 25px 20px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .metric-card .icon {
+            font-size: 32px;
+            color: var(--primary-accent);
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px var(--highlight-glow);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* Charts Section */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .chart-panel { padding: 25px; }
+
+        .panel-heading {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        /* Bottom Section */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* System Status Panel */
+        .status-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .status-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 45px;
+            margin: 25px 0;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        /* Active Glow */
+        .status-circle.active {
+            background: rgba(220, 20, 60, 0.1);
+            border: 2px solid var(--primary-accent);
+            color: var(--primary-accent);
+            box-shadow: 0 0 30px rgba(220, 20, 60, 0.4), inset 0 0 20px rgba(220, 20, 60, 0.2);
+        }
+
+        .status-circle.active::before {
+            content: '';
+            position: absolute;
+            top: -15px; left: -15px; right: -15px; bottom: -15px;
+            border-radius: 50%;
+            border: 1px solid rgba(220, 20, 60, 0.3);
+            animation: pulse-ring 2s infinite;
+        }
+
+        /* Breach Glow */
+        .status-circle.breach {
+            background: rgba(255, 68, 68, 0.1);
+            border: 2px solid #ff4444;
+            color: #ff4444;
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.6), inset 0 0 20px rgba(255, 68, 68, 0.3);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .status-circle.breach::before {
+            content: '';
+            position: absolute;
+            top: -15px; left: -15px; right: -15px; bottom: -15px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 68, 68, 0.5);
+            animation: pulse-ring-red 1s infinite;
+        }
+
+        .status-text {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: var(--font-main);
+        }
+        
+        .status-text.active { color: var(--primary-accent); text-shadow: 0 0 10px rgba(220, 20, 60, 0.5); }
+        .status-text.breach { color: #ff4444; text-shadow: 0 0 15px rgba(255, 68, 68, 0.8); }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        @keyframes pulse-ring-red {
+            0% { transform: scale(0.9); opacity: 1; border-color: rgba(255, 68, 68, 1); }
+            100% { transform: scale(1.4); opacity: 0; border-color: rgba(255, 68, 68, 0); }
+        }
+
+        /* Map Section */
+        .map-panel {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coords-display {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--primary-accent);
+            background: rgba(10, 22, 40, 0.8);
+            border: 1px solid rgba(220, 20, 60, 0.3);
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: inline-block;
+        }
+
+        .map-container {
+            flex: 1;
+            background: url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/26250/19150') center/cover;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            min-height: 250px;
+        }
+
+        /* High contrast dark map overlay */
+        .map-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5, 11, 24, 0.6);
+            mix-blend-mode: hard-light;
+        }
+
+        /* Map sweep animations removed */
+
+        .gps-marker {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--primary-accent);
+            font-size: 35px;
+            text-shadow: 0 0 20px var(--highlight-glow);
+            z-index: 5;
+        }
+
+        /* Footer */
+        footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-align: center;
+            gap: 15px;
+        }
+
+        .footer-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-row { grid-template-columns: 1fr; }
+            .bottom-row { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; text-align: center; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Blueprint/Space Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Alert Popup -->
+    <div class="alert-popup" id="alert-popup">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="alert-text">System Alert</span>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container fade-in">
+        
+        <!-- Header Section -->
+        <header class="header-underline">
+            <div class="header-title">
+                <h1>ELECTRIC FENCE MONITORING DASHBOARD</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn" id="refresh-btn" title="Refresh Data">
+                    <i class="fas fa-sync-alt"></i> Refresh Data
+                </button>
+                <button class="btn" id="download-btn">
+                    <i class="fas fa-file-download"></i> Download Excel
+                </button>
+                <button class="btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Monitoring Cards -->
+        <div class="dashboard-grid">
+            <div class="metric-card glass-panel neon-border" id="voltage-card">
+                <i class="fas fa-bolt icon" id="voltage-icon-normal"></i>
+                <i class="fas fa-exclamation-triangle icon" id="voltage-icon-warning" style="display: none; color: #ff4444; text-shadow: 0 0 15px rgba(255, 68, 68, 0.8);"></i>
+                <div class="metric-header">
+                    <span>Voltage</span>
+                    <span class="live-indicator"><span class="live-dot"></span> LIVE DATA</span>
+                </div>
+                <div class="metric-value"><span id="val-voltage">18.33</span> V</div>
+            </div>
+            
+            <div class="metric-card glass-panel neon-border">
+                <i class="fas fa-wave-square icon"></i>
+                <div class="metric-header">
+                    <span>Current</span>
+                    <span class="live-indicator"><span class="live-dot"></span> LIVE DATA</span>
+                </div>
+                <div class="metric-value"><span id="val-current">1.75</span> A</div>
+            </div>
+            
+            <div class="metric-card glass-panel neon-border">
+                <i class="fas fa-plug icon"></i>
+                <div class="metric-header">
+                    <span>Power</span>
+                    <span class="live-indicator"><span class="live-dot"></span> LIVE DATA</span>
+                </div>
+                <div class="metric-value"><span id="val-power">32.08</span> W</div>
+            </div>
+            
+            <div class="metric-card glass-panel neon-border">
+                <i class="fas fa-map-marker-alt icon"></i>
+                <div class="metric-header">
+                    <span>Location (GPS)</span>
+                    <span class="live-indicator"><span class="live-dot"></span> LIVE DATA</span>
+                </div>
+                <div class="metric-value" style="font-size: 18px; margin-top: 10px;" id="val-gps">Detecting…</div>
+            </div>
+        </div>
+
+        <!-- Section Divider -->
+        <div class="glowing-divider"></div>
+
+        <!-- Charts Section -->
+        <div class="charts-row">
+            <div class="chart-panel glass-panel">
+                <div class="panel-heading">
+                    <span>Voltage Trend</span>
+                    <span class="live-indicator"><span class="live-dot"></span> LIVE</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="voltageChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-panel glass-panel">
+                <div class="panel-heading">
+                    <span>Current Trend</span>
+                    <span class="live-indicator"><span class="live-dot"></span> LIVE</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="currentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Divider -->
+        <div class="glowing-divider"></div>
+
+        <!-- Bottom Row -->
+        <div class="bottom-row">
+            <!-- System Status Panel -->
+            <div class="status-panel glass-panel">
+                <div class="panel-heading" style="width: 100%; border-bottom: 1px solid rgba(220,20,60,0.2); padding-bottom: 15px; margin-bottom: 10px; justify-content: center;">
+                    SYSTEM STATUS
+                </div>
+                <div class="status-circle active" id="status-circle">
+                    <!-- Shield with lightning bolt icon -->
+                    <span class="fa-stack" style="font-size: 0.5em;">
+                        <i class="fas fa-shield-alt fa-stack-2x"></i>
+                        <i class="fas fa-bolt fa-stack-1x fa-inverse" style="color: var(--bg-color);" id="status-icon-inner"></i>
+                    </span>
+                </div>
+                <div style="color: var(--text-secondary); font-size: 14px; margin-bottom: 5px; text-transform: uppercase;">Fence Status</div>
+                <div class="status-text active" id="status-text">ACTIVE</div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button class="btn" id="fence-mode-btn" style="font-size: 12px; border-color: rgba(220, 20, 60, 0.5);">
+                        <i class="fas fa-power-off"></i> Fence Mode: ON
+                    </button>
+                    <button class="btn" id="simulate-breach-btn" style="font-size: 12px; border-color: rgba(255,255,255,0.2);">
+                        Simulate Breach
+                    </button>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div class="map-panel glass-panel">
+                <div class="panel-heading">Fence Location Monitoring</div>
+                
+                <div class="coords-display" id="coords-display">
+                    LAT: 34.05<br>LNG: -118.24
+                </div>
+
+                <div class="map-container">
+                    <div class="map-overlay"></div>
+                    <i class="fas fa-map-pin gps-marker"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-icons">
+                <i class="fas fa-network-wired" title="IoT Network"></i>
+                <i class="fas fa-shield-virus" title="Security"></i>
+                <i class="fas fa-desktop" title="Monitoring"></i>
+            </div>
+            <p>Electric Fence Monitoring System <br> IoT Security Mini Project</p>
+        </footer>
+    </div>
+
+    <!-- Center Voltage Alert Modal -->
+    <div class="modal-overlay" id="voltage-alert-modal">
+        <div class="alert-modal-card">
+            <i class="fas fa-exclamation-triangle alert-icon-top"></i>
+            <h2>⚠ ELECTRIC FENCE SECURITY ALERT</h2>
+            <p style="color: #ff4444; font-weight: 600; font-size: 18px;">Voltage Breach Detected!</p>
+            <p>Voltage has exceeded the safe operating limit.</p>
+            
+            <div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: left; border: 1px solid rgba(255,68,68,0.3);">
+                <div style="margin-bottom: 15px;">
+                    <span style="color: var(--text-secondary); font-size: 12px; text-transform: uppercase;">Current Voltage:</span><br>
+                    <span class="alert-val-display" id="alert-voltage-val" style="margin-bottom: 0; font-size: 28px; line-height: 1.2;">0.00 V</span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: var(--text-secondary); font-size: 12px; text-transform: uppercase;">Voltage Threshold:</span><br>
+                    <span style="color: #fff; font-family: var(--font-mono); font-size: 18px;">20 V</span>
+                </div>
+                <div>
+                    <span style="color: var(--text-secondary); font-size: 12px; text-transform: uppercase;">Fence Location (GPS):</span><br>
+                    <span style="color: var(--primary-accent); font-family: var(--font-mono); font-size: 14px;" id="alert-gps-val">Latitude: Detecting...<br>Longitude: Detecting...</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn danger-outline" id="btn-close-alert">Close Alert</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio implementation for alarm -->
+    <audio id="alarm-sound" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto"></audio>
+
+    <!-- Scripts -->
+    <script src="background.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

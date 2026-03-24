@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Electric Fence Monitoring System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+    <!-- Animated Blueprint/Space Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Global Cyber Loader -->
+    <div class="loader-container fade-in" id="loader">
+        <div class="cyber-loader"></div>
+        <div class="loader-text">ESTABLISHING SECURE CONNECTION...</div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card glass-panel fade-in">
+        <!-- Floating Shield Icon -->
+        <i class="fas fa-shield-alt login-icon-top"></i>
+
+        <div class="login-header">
+            <h1 class="glow-text">Electric Fence Monitoring System</h1>
+            <p>SECURE ACCESS PORTAL</p>
+            <div class="glowing-divider"></div>
+        </div>
+
+        <div class="error-message" id="error-msg">
+            <i class="fas fa-exclamation-triangle"></i> Access Denied. Invalid Credentials.
+        </div>
+
+        <form id="login-form">
+            <div class="floating-input-group">
+                <input type="text" id="username" placeholder=" " required autocomplete="off">
+                <label for="username">Username / Operator ID</label>
+                <i class="fas fa-user input-icon"></i>
+            </div>
+            
+            <div class="floating-input-group">
+                <input type="password" id="password" placeholder=" " required>
+                <label for="password">Security Passcode</label>
+                <i class="fas fa-lock input-icon"></i>
+                <i class="fas fa-eye toggle-password" id="toggle-pwd"></i>
+            </div>
+
+            <!-- Electric Graphic Lines for UI Flavour -->
+            <div class="electric-line el-1"></div>
+            <div class="electric-line el-2"></div>
+            <div class="electric-line el-3"></div>
+            <div class="electric-line el-4"></div>
+
+            <button type="submit" class="btn primary login-btn">
+                <i class="fas fa-sign-in-alt"></i> LOGIN TO DASHBOARD
+            </button>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+    <script src="background.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>
